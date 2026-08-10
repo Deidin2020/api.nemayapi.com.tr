@@ -76,7 +76,7 @@ class AgencyController extends Controller
             ]);
         }
 
-        if (AgencyCompany::query()->where('normalized_name', $normalizedName)->exists()) {
+        if (AgencyCompany::withTrashed()->where('normalized_name', $normalizedName)->exists()) {
             return ApiError::make(409, 'AGENCY_NAME_ALREADY_EXISTS', 'An agency/company with this name already exists.')->toResponse($request);
         }
 
@@ -114,7 +114,7 @@ class AgencyController extends Controller
             if ($normalizedName === '') {
                 return ApiError::validation('The given data was invalid.', ['name' => ['The name field is required.']]);
             }
-            if (AgencyCompany::query()->where('normalized_name', $normalizedName)->whereKeyNot($agency->id)->exists()) {
+            if (AgencyCompany::withTrashed()->where('normalized_name', $normalizedName)->whereKeyNot($agency->id)->exists()) {
                 return ApiError::make(409, 'AGENCY_NAME_ALREADY_EXISTS', 'An agency/company with this name already exists.')->toResponse($request);
             }
 

@@ -84,4 +84,18 @@ class AgencyReportingTest extends TestCase
             'whatsapp_group_created' => true,
         ])->assertOk()->assertJsonPath('whatsapp_group_created', true);
     }
+
+    public function test_reusing_the_name_of_a_soft_deleted_agency_returns_a_conflict_instead_of_server_error(): void
+    {
+        AgencyCompany::query()->create([
+            'name' => 'Test',
+            'normalized_name' => 'test',
+        ])->delete();
+
+        $this->withToken($this->token)->postJson('/api/v1/agencies', [
+            'name' => 'test',
+            'category' => 'small_agency',
+            'whatsapp_group_created' => false,
+        ])->assertConflict()->assertJsonPath('error.code', 'AGENCY_NAME_ALREADY_EXISTS');
+    }
 }
