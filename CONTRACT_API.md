@@ -110,7 +110,8 @@ This document is for API design only. No Laravel implementation is included.
   "normalized_name": "acme-agency",
   "category": "small_agency",
   "contact_person": "John Smith",
-  "phone": "+90 555 000 0000",
+  "phone": "+905550000000",
+  "whatsapp_group_created": false,
   "address": "Istanbul",
   "notes": null,
   "created_by": 1,
@@ -568,13 +569,16 @@ Read endpoints require authentication. Create/update follow `can_write`; delete 
 - `PATCH /agencies/{id}`
 - `DELETE /agencies/{id}` (`409 AGENCY_HAS_RELATED_RECORDS` when linked)
 
-Agency records include nullable `email`; normalized names remain unique.
+Agency records include nullable `email`. Names remain unique after normalization. Phone numbers are normalized to international `+<country code><number>` format and cannot be repeated between active agencies. `whatsapp_group_created` is optional and defaults to `false`.
 
 ### GET `/agencies`
 
 - Auth: `any_authenticated`
 - Query params:
   - `search`
+  - `created_from=YYYY-MM-DD`
+  - `created_to=YYYY-MM-DD`
+  - `whatsapp_group_created=0|1`
   - `page`
   - `per_page`
   - `sort=name`
@@ -584,9 +588,19 @@ Agency records include nullable `email`; normalized names remain unique.
 ```json
 {
   "data": [ {} ],
-  "meta": { "page": 1, "per_page": 50, "total": 1 }
+  "meta": {
+    "page": 1,
+    "per_page": 50,
+    "total": 1,
+    "summary": {
+      "agencies_created": 1,
+      "whatsapp_groups_created": 0
+    }
+  }
 }
 ```
+
+Both summary values respect the search and date/status filters and are calculated over the full filtered result, not only the current page. Use `meta.total` as the list counter in the UI.
 
 ### GET `/agencies/{id}`
 

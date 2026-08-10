@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Agency\IndexAgencyRequest;
 use App\Http\Requests\Agency\StoreAgencyRequest;
 use App\Http\Requests\Agency\UpdateAgencyRequest;
 use App\Http\Resources\AgencyResource;
@@ -13,18 +14,35 @@ use App\Models\AgencyCompany;
 use App\Models\User;
 use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class AgencyController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(IndexAgencyRequest $request): JsonResponse
     {
         $query = AgencyCompany::query();
 
         if ($search = trim((string) $request->query('search'))) {
-            $query->where('name', 'like', "%{$search}%");
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('contact_person', 'like', "%{$search}%");
+            });
         }
+
+        if ($createdFrom = $request->query('created_from')) {
+            $query->whereDate('created_at', '>=', $createdFrom);
+        }
+
+        if ($createdTo = $request->query('created_to')) {
+            $query->whereDate('created_at', '<=', $createdTo);
+        }
+
+        if ($request->has('whatsapp_group_created')) {
+            $query->where('whatsapp_group_created', $request->boolean('whatsapp_group_created'));
+        }
+
+        $summaryQuery = clone $query;
 
         $order = $request->query('order') === 'desc' ? 'desc' : 'asc';
         $page = max((int) $request->query('page', 1), 1);
@@ -37,6 +55,10 @@ class AgencyController extends Controller
                 'page' => $results->currentPage(),
                 'per_page' => $results->perPage(),
                 'total' => $results->total(),
+                'summary' => [
+                    'agencies_created' => (clone $summaryQuery)->count(),
+                    'whatsapp_groups_created' => (clone $summaryQuery)->where('whatsapp_group_created', true)->count(),
+                ],
             ],
         ]);
     }
@@ -64,6 +86,7 @@ class AgencyController extends Controller
             'category' => $request->input('category'),
             'contact_person' => $request->input('contact_person'),
             'phone' => $request->input('phone'),
+            'whatsapp_group_created' => $request->boolean('whatsapp_group_created'),
             'email' => $request->input('email'),
             'address' => $request->input('address'),
             'notes' => $request->input('notes'),

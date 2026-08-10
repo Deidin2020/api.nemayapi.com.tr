@@ -18,12 +18,20 @@ class AgencyCompany extends Model
         'category',
         'contact_person',
         'phone',
+        'whatsapp_group_created',
         'email',
         'address',
         'notes',
         'created_by',
         'updated_by',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'whatsapp_group_created' => 'boolean',
+        ];
+    }
 
     public function clients(): HasMany
     {

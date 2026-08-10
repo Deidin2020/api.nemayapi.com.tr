@@ -123,7 +123,7 @@ class ApiContractChangesTest extends TestCase
         ])->assertCreated()
             ->assertJsonPath('sales_rep_id', $salesperson['id'])
             ->assertJsonPath('contact_person', 'Agency Contact')
-            ->assertJsonPath('phone', '+90 111');
+            ->assertJsonPath('phone', '+90111');
 
         $this->withToken($this->token)->postJson('/api/v1/company-visits', [
             'agency_id' => $agency['id'],
@@ -215,7 +215,7 @@ class ApiContractChangesTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.id', $visit->json('id'))
             ->assertJsonPath('data.0.contact_person', 'Updated Contact')
-            ->assertJsonPath('data.0.phone', '+90 222');
+            ->assertJsonPath('data.0.phone', '+90222');
 
         $this->withToken($this->token)->deleteJson("/api/v1/agencies/{$agency['id']}")
             ->assertConflict()
@@ -295,6 +295,7 @@ class ApiContractChangesTest extends TestCase
     private function createAgency(): array
     {
         return $this->withToken($this->token)->postJson('/api/v1/agencies', [
+            'name' => 'North Star Agency',
             'category' => 'small_agency',
             'contact_person' => 'Agency Contact',
             'phone' => '+90 111',
