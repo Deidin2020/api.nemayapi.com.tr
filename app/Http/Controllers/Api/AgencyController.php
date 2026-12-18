@@ -14,6 +14,7 @@ use App\Models\AgencyCompany;
 use App\Models\User;
 use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class AgencyController extends Controller
@@ -131,13 +132,17 @@ class AgencyController extends Controller
 
     public function destroy(AgencyCompany $agency): JsonResponse
     {
-        if ($agency->clients()->exists() || $agency->projectVisits()->exists() || $agency->companyVisits()->exists()) {
-            return ApiError::make(409, 'AGENCY_HAS_RELATED_RECORDS', 'The agency/company is linked to existing records.')->toResponse(request());
-        }
+        return DB::transaction(function () use ($agency): JsonResponse {
+            $agency = AgencyCompany::query()->lockForUpdate()->findOrFail($agency->id);
+            if ($agency->clients()->exists() || $agency->projectVisits()->exists() ||
+                $agency->companyVisits()->exists() || $agency->outreachCommunications()->exists()) {
+                return ApiError::make(409, 'AGENCY_HAS_RELATED_RECORDS', 'The agency/company is linked to existing records.')->toResponse(request());
+            }
 
-        $agency->delete();
+            $agency->delete();
 
-        return response()->json([], 204);
+            return response()->json([], 204);
+        });
     }
 
     public function summary(AgencyCompany $agency): JsonResponse

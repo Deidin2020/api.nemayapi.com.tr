@@ -15,6 +15,7 @@ use App\Models\Profile;
 use App\Models\Project;
 use App\Models\ProjectVisit;
 use App\Models\User;
+use App\Services\OutreachStatistics;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -87,7 +88,7 @@ class ReportController extends Controller
         ]);
     }
 
-    public function daily(Request $request): JsonResponse
+    public function daily(Request $request, OutreachStatistics $outreachStatistics): JsonResponse
     {
         [$from, $to] = $this->resolveDateRange($request);
         $project = Project::resolveDefault();
@@ -131,6 +132,7 @@ class ReportController extends Controller
                 'items' => ClientResource::collection($clients->where('presentation_completed', true)->values())->resolve(),
             ],
             'clients' => ClientResource::collection($clients)->resolve(),
+            'outreach' => $outreachStatistics->forRange($project->id, $from, $to),
             'summary' => [
                 'text' => $summaryRecord?->summary,
                 'editable' => $fromDate->isSameDay($toDate) && $fromDate->isSameDay(now($this->reportTimezone())),

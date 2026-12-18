@@ -36,6 +36,11 @@ class Profile extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function outreachCommunications(): HasMany
+    {
+        return $this->hasMany(OutreachCommunication::class, 'sales_employee_id');
+    }
+
     public function clients(): HasMany
     {
         return $this->hasMany(Client::class, 'assigned_salesperson_id');

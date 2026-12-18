@@ -59,7 +59,8 @@ class SalespeopleController extends Controller
             return ApiError::notFound('Salesperson not found.');
         }
 
-        if ($salesperson->clients()->exists() || $salesperson->projectVisits()->exists() || $salesperson->companyVisits()->exists()) {
+        if ($salesperson->clients()->exists() || $salesperson->projectVisits()->exists() ||
+            $salesperson->companyVisits()->exists() || $salesperson->outreachCommunications()->exists()) {
             return ApiError::make(409, 'SALESPERSON_HAS_RELATED_RECORDS', 'The salesperson is linked to existing records.')->toResponse(request());
         }
 

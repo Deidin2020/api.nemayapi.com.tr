@@ -33,6 +33,11 @@ class AgencyCompany extends Model
         ];
     }
 
+    public function outreachCommunications(): HasMany
+    {
+        return $this->hasMany(OutreachCommunication::class, 'agency_id');
+    }
+
     public function clients(): HasMany
     {
         return $this->hasMany(Client::class, 'agency_id');

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ClientDocumentController;
 use App\Http\Controllers\Api\ClientStatusController;
 use App\Http\Controllers\Api\CompanyVisitController;
+use App\Http\Controllers\Api\DailyOutreachController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectVisitController;
 use App\Http\Controllers\Api\ReportController;
@@ -53,6 +54,13 @@ Route::middleware('api.auth')->group(function (): void {
     Route::get('/agencies/{agency}/clients', [AgencyController::class, 'clients']);
     Route::get('/agencies/{agency}/project-visits', [AgencyController::class, 'projectVisits']);
     Route::get('/agencies/{agency}/company-visits', [AgencyController::class, 'companyVisits']);
+    Route::get('/agencies/{agency}/outreach-context', [DailyOutreachController::class, 'context']);
+    Route::post('/agencies/{agency}/contacts', [DailyOutreachController::class, 'storeContact'])->middleware('role:can_write');
+
+    Route::get('/daily-outreach', [DailyOutreachController::class, 'index']);
+    Route::post('/daily-outreach', [DailyOutreachController::class, 'store'])->middleware('role:can_write');
+    Route::patch('/daily-outreach/{communication}', [DailyOutreachController::class, 'update'])
+        ->whereNumber('communication')->middleware('role:can_write');
 
     Route::get('/project-visits', [ProjectVisitController::class, 'index']);
     Route::post('/project-visits', [ProjectVisitController::class, 'store'])->middleware('role:can_write');
