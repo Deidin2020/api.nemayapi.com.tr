@@ -27,18 +27,19 @@ jobs:
             git reset --hard origin/main
 
             echo "Install Composer dependencies..."
-            composer install --no-dev --optimize-autoloader --no-interaction
-
-            echo "Run database migrations..."
-            php artisan migrate --force
-
-            echo "Clear and rebuild caches..."
-            php artisan optimize:clear
-            php artisan optimize
+            composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
             echo "Set permissions..."
             sudo chown -R www-data:www-data storage bootstrap/cache
             sudo chmod -R 775 storage bootstrap/cache
+
+            echo "Run database migrations..."
+            sudo -u www-data php artisan migrate --force
+
+            echo "Clear and rebuild caches..."
+            sudo -u www-data php artisan optimize:clear
+            sudo -u www-data php artisan package:discover
+            sudo -u www-data php artisan optimize
 
             echo "Reload PHP-FPM..."
             sudo systemctl reload php8.3-fpm
